@@ -1,0 +1,71 @@
+{
+  "name": "soundboard",
+  "productName": "Soundboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Soundboard and music player that can send sounds into Discord",
+  "main": "electron/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node --watch-path=server.js --watch-path=links.js server.js",
+    "app": "electron .",
+    "build": "electron-builder --win nsis portable"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "allowScripts": {
+    "electron": true
+  },
+  "build": {
+    "appId": "local.soundboard",
+    "productName": "Soundboard",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "server.js",
+      "links.js",
+      "web/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin",
+        "filter": [
+          "yt-dlp.exe"
+        ]
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "electron/icon.png"
+    },
+    "portable": {
+      "artifactName": "Soundboard.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Soundboard",
+      "artifactName": "Soundboard-Setup.exe"
+    },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "maximum"
+  }
+}

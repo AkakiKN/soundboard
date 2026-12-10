@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soundboard</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css" id="css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><span class="bokeh"></span><span class="bokeh two"></span><span class="sun"></span><span class="kanji-mark">音</span><span class="seigaiha"></span></div>
+  <header class="top">
+    <div class="brand"><img class="logo-img" src="logo.png" alt=""><span class="brand-text">Soundboard<small>サウンドボード</small></span></div>
+
+    <div class="view-switch" id="viewSwitch" role="tablist">
+      <button type="button" data-view="sounds" data-icon="wave">Sounds</button>
+      <button type="button" data-view="music" data-icon="note">Music</button>
+    </div>
+
+    <nav class="pages" id="pages" aria-label="Pages"></nav>
+
+    <div class="right">
+      <label class="search">
+        <span class="search-icon" data-icon="search"></span>
+        <input id="search" type="search" placeholder="Search sounds" autocomplete="off" aria-label="Search sounds">
+        <kbd>/</kbd>
+      </label>
+      <button class="mode-switch" id="editToggle" type="button" aria-pressed="false" title="Switch between playing and editing (E)">
+        <span data-icon="play" class="ms-play">Play</span><span data-icon="pencil" class="ms-edit">Edit</span>
+      </button>
+      <button class="btn small" id="openBrowser" type="button" data-icon="window" title="Open the soundboard in Chrome/Edge (for Live tab from your real browser). Shortcuts keep working through the app." hidden>Open in browser</button>
+      <button class="icon-btn" id="settingsBtn" type="button" title="Settings" data-icon="gear"></button>
+    </div>
+  </header>
+
+  <div class="dancer" id="dancer" title="Click to hide (turn back on in Settings → Look)"><img src="dancer.webp" alt=""></div>
+  <div class="browser-banner" id="browserBanner" hidden>The soundboard is open in your browser. Sounds, music, mic and Live tab run there; this app keeps your shortcuts working everywhere. Close the browser tab to use the app again.</div>
+  <main class="main" id="main">
+   <div id="soundsView">
+    <div class="toolbar" id="toolbar">
+      <div class="page-title">
+        <h1 id="pageTitle">Main</h1>
+        <span class="muted" id="pageCount"></span>
+      </div>
+      <div class="row edit-only">
+        <button class="btn small" id="renamePage" type="button" data-icon="pencil">Rename page</button>
+        <button class="btn small danger" id="deletePage" type="button" data-icon="trash">Delete page</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="linkBtn" type="button" data-icon="link" title="Make a sound from a web link (YouTube, sound sites, .mp3 links)">From link</button>
+        <button class="btn" id="recBtn" type="button" data-icon="record" title="Record what a browser tab is playing">Record tab</button>
+        <button class="btn primary" id="addBtn" type="button" data-icon="plus" title="Add sound files from this PC">Add sounds</button>
+        <input id="filePicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.webm,.opus,.aac" multiple hidden>
+      </div>
+    </div>
+
+    <p class="edit-hint edit-only" data-icon="info">Edit mode: click a sound to change it, drag to reorder. Press <kbd>E</kbd> to go back to playing.</p>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="empty" id="empty" hidden>
+      <div class="empty-art" data-icon="upload"></div>
+      <h2 id="emptyTitle">Drop sound files here</h2>
+      <p class="muted" id="emptyText">MP3, WAV, OGG, M4A, FLAC and more. Or click <b>Add sounds</b>.</p>
+    </div>
+   </div>
+
+   <div id="musicView" hidden>
+    <div class="toolbar">
+      <div class="page-title"><h1>Music</h1><span class="muted" id="mCount"></span></div>
+      <div class="row">
+        <button class="btn" id="mLinkBtn" type="button" data-icon="link" title="Add a song from YouTube or another link">From link</button>
+        <button class="btn primary" id="mAddBtn" type="button" data-icon="plus">Add music</button>
+      </div>
+    </div>
+
+    <section class="player" id="player">
+      <div class="disc" id="mDisc"><span>音</span></div>
+      <div class="player-main">
+        <div class="label">Now playing</div>
+        <div class="m-title" id="mTitle">Nothing yet</div>
+        <div class="seek-wrap">
+          <span class="m-time" id="mCur">0:00</span>
+          <input type="range" id="mSeek" min="0" max="1000" value="0" step="1" aria-label="Position in the song">
+          <span class="m-time" id="mDur">0:00</span>
+        </div>
+        <div class="m-controls">
+          <button class="icon-btn" id="mShuffle" type="button" data-icon="shuffle" title="Shuffle"></button>
+          <button class="icon-btn" id="mPrev" type="button" data-icon="prev" title="Previous (or back to start)"></button>
+          <button class="icon-btn" id="mBack" type="button" title="Back 10 seconds"><b>-10</b></button>
+          <button class="m-play" id="mPlay" type="button" data-icon="play" title="Play / pause (Space)"></button>
+          <button class="icon-btn" id="mFwd" type="button" title="Forward 10 seconds"><b>+10</b></button>
+          <button class="icon-btn" id="mNext" type="button" data-icon="next" title="Next"></button>
+          <button class="icon-btn" id="mRepeat" type="button" data-icon="repeat" title="Repeat: off"><i id="mRepeatOne"></i></button>
+        </div>
+        <div class="m-vol"><span data-icon="speaker"></span><input type="range" id="mVol" min="0" max="100" step="1" aria-label="Music volume"><span id="mVolVal"></span></div>
+      </div>
+    </section>
+
+    <ol class="tracks" id="tracks"></ol>
+    <div class="empty" id="mEmpty" hidden>
+      <div class="empty-art" data-icon="note"></div>
+      <h2>Drop music here</h2>
+      <p class="muted">MP3 and other audio files, or a YouTube link with <b>From link</b>.</p>
+    </div>
+   </div>
+  </main>
+
+  <footer class="dock">
+    <div class="mini" id="mini" hidden>
+      <button class="icon-btn" id="miniPlay" type="button" data-icon="pause" title="Play / pause music"></button>
+      <button class="mini-name" id="miniName" type="button" title="Open Music"></button>
+    </div>
+    <div class="now" id="now">
+      <div class="eq paused" id="eq"><i></i><i></i><i></i><i></i></div>
+      <span id="nowText" class="muted">Nothing playing</span>
+    </div>
+
+    <button class="btn stop" id="stopAll" type="button" data-icon="stop" title="Stop all sounds (Esc)">Stop all <kbd>Esc</kbd></button>
+    <div class="discord-chip" id="dChip">
+      <button type="button" class="dc-main" id="dChipBtn" title="Discord settings"><span class="dc-dot"></span><span id="dChipText">Discord</span></button>
+      <button type="button" class="dc-mic" id="dMicBtn" data-icon="mic" title="Mute / unmute your mic in Discord"></button>
+    </div>
+    <button class="btn live-btn" id="liveBtn" type="button" data-icon="broadcast" title="Send what a browser tab is playing straight to your output device">Live tab</button>
+
+    <div class="dock-right mixer">
+      <div class="mix" id="mixVoice" title="How loud your voice is in Discord">
+        <div class="mix-head">
+          <span class="mix-label" data-icon="mic"><b class="kj">声</b>My voice in Discord</span>
+          <label class="danger-toggle" title="DANGER: unlock your mic up to 10000x. Only your friends hear it."><input type="checkbox" id="micLoudChk"><span data-icon="danger"></span></label>
+        </div>
+        <div class="mix-row"><input id="voiceVol" type="range" min="0" max="300" step="1" aria-label="My voice in Discord"><span class="mix-val" id="voiceVal"></span></div>
+      </div>
+      <div class="mix" id="mixSend" title="How loud friends in Discord hear the sounds">
+        <div class="mix-head">
+          <span class="mix-label" data-icon="broadcast"><b class="kj">送</b>Sounds to Discord</span>
+          <label class="danger-toggle" title="DANGER: unlock up to 10000x and turn off the limiter. Only your friends hear it."><input type="checkbox" id="loudChk"><span data-icon="danger"></span></label>
+        </div>
+        <div class="mix-row"><input id="sendVol" type="range" min="0" max="200" step="1" aria-label="Sounds to Discord"><span class="mix-val" id="sendVal"></span></div>
+      </div>
+      <div class="mix" id="mixHear" title="Whether and how loud you hear the sounds yourself">
+        <label class="mix-label hear"><input type="checkbox" id="hearChk" class="switch sm"><span><b class="kj">聴</b>I hear the sounds</span></label>
+        <div class="mix-row"><input id="master" type="range" min="0" max="100" step="1" aria-label="How loud I hear the sounds"><span class="mix-val" id="masterVal"></span></div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lives" id="lives" hidden></div>
+
+  <div class="dropzone" id="dropzone" hidden>
+    <div class="dropzone-inner">
+      <div data-icon="upload"></div>
+      <h2>Drop to add sounds</h2>
+      <p class="muted" id="dropTarget">to the page "Main"</p>
+    </div>
+  </div>
+
+  <!-- edit drawer -->
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Edit sound</h2>
+      <button class="icon-btn" id="drawerClose" type="button" data-icon="x" aria-label="Close"></button>
+    </div>
+    <div class="drawer-body">
+      <div class="preview-tile" id="previewTile">
+        <span class="t-emoji" id="pvEmoji"></span>
+        <span class="t-name" id="pvName"></span>
+      </div>
+      <button class="btn block" id="pvPlay" type="button" data-icon="play">Preview</button>
+
+      <label class="field"><span class="label">Name</span>
+        <input id="fName" maxlength="40" autocomplete="off">
+      </label>
+
+      <div class="field"><span class="label">Icon</span>
+        <div class="row">
+          <input id="fEmoji" class="emoji-input" maxlength="8" autocomplete="off" aria-label="Emoji">
+          <button class="btn small ghost" id="fEmojiClear" type="button">None</button>
+        </div>
+        <div class="emoji-grid" id="emojiGrid"></div>
+      </div>
+
+      <div class="field"><span class="label">Color</span>
+        <div class="swatches" id="swatches"></div>
+      </div>
+
+      <label class="field"><span class="label">Volume <span class="muted" id="fVolVal">100%</span></span>
+        <input id="fVol" type="range" min="0" max="100" step="1">
+      </label>
+
+      <div class="field"><span class="label">Trim <span class="muted" id="fDur"></span></span>
+        <div class="trim">
+          <label><span class="small muted">Start (sec)</span><input id="fStart" type="number" min="0" step="0.1" placeholder="0"></label>
+          <label><span class="small muted">End (sec)</span><input id="fEnd" type="number" min="0" step="0.1" placeholder="end"></label>
+        </div>
+        <div class="trim-bar" id="trimBar" title="Click to preview from here"><i id="trimSel"></i><b id="trimPos"></b></div>
+        <div class="row">
+          <button class="btn small" id="fSetStart" type="button" title="While previewing: start the sound here">Start here</button>
+          <button class="btn small" id="fSetEnd" type="button" title="While previewing: end the sound here">End here</button>
+          <button class="btn small ghost" id="fTrimReset" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="field"><span class="label">Keyboard shortcut</span>
+        <div class="row">
+          <button class="btn hotkey" id="fHotkey" type="button">Click, then press a key</button>
+          <button class="btn small ghost" id="fHotkeyClear" type="button">Clear</button>
+        </div>
+        <p class="small muted" id="fHotkeyMsg">Works while this page is focused. The desktop app will make shortcuts work everywhere.</p>
+      </div>
+
+      <label class="field"><span class="label">Page</span>
+        <select id="fPage"></select>
+      </label>
+
+      <label class="check"><input id="fLoop" type="checkbox"> <span>Loop (repeat until stopped)</span></label>
+
+      <p class="small muted file-line" id="fFile"></p>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn danger" id="fDelete" type="button" data-icon="trash">Delete</button>
+      <button class="btn" id="fDuplicate" type="button" data-icon="copy">Duplicate</button>
+      <button class="btn primary" id="fDone" type="button">Done</button>
+    </div>
+  </aside>
+
+  <!-- settings -->
+  <div class="modal-back" id="settings" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="drawer-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button class="icon-btn" id="settingsClose" type="button" data-icon="x" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <section>
+          <h3>Discord</h3>
+          <label class="switch-row">
+            <span><b>Play sounds into Discord</b><span class="small muted">Friends in your call hear the sounds. You hear them too.</span></span>
+            <input type="checkbox" id="sDiscord" class="switch">
+          </label>
+
+          <div class="status" id="sCable"></div>
+
+          <div id="sDiscordOpts">
+            <label class="switch-row">
+              <span><b>Send my microphone too</b><span class="small muted">Your voice goes through the soundboard, so Discord gets voice and sounds together.</span></span>
+              <input type="checkbox" id="sMic" class="switch">
+            </label>
+            <div class="mic-opts" id="sMicOpts">
+              <label class="field"><span class="label">Microphone</span><select id="sMicDev"></select></label>
+              <label class="field"><span class="label">Mic volume <span class="muted" id="sMicVolVal"></span></span><input id="sMicVol" type="range" min="0" max="300" step="1"></label>
+              <div class="meter"><i id="sMicLevel"></i></div>
+              <label class="check"><input id="sMicClean" type="checkbox"> <span>Clean up my mic (remove background noise). Leave off if your voice cuts out.</span></label>
+            </div>
+            <div class="hint">
+              <b>In Discord, once:</b> User Settings &rarr; Voice &amp; Video &rarr; Input Device: <b>CABLE Output (VB-Audio Virtual Cable)</b>.
+              Also set Noise Suppression to <b>None</b>, turn <b>Echo Cancellation</b> off, and under Input Sensitivity turn off "Automatically determine" and drag the slider almost fully left. Otherwise Discord cuts your voice and the sounds.
+              Keep this soundboard page open while you are in a call.
+            </div>
+          </div>
+        </section>
+
+        <details class="advanced" id="sAdvanced">
+          <summary>Advanced: choose output devices yourself</summary>
+          <p class="small muted">Only used when "Play sounds into Discord" is off.</p>
+          <label class="field"><span class="label">Play sounds on</span>
+            <select id="sOutput"></select>
+          </label>
+          <label class="field"><span class="label">Also hear them on (optional)</span>
+            <select id="sMonitor"></select>
+          </label>
+          <label class="field"><span class="label">Volume on that second device <span class="muted" id="sMonVolVal"></span></span>
+            <input id="sMonVol" type="range" min="0" max="100" step="1">
+          </label>
+        </details>
+
+        <section>
+          <h3>Playing</h3>
+          <div class="field"><span class="label">Clicking a sound that is already playing</span>
+            <div class="seg" id="modeSeg" role="radiogroup" aria-label="When a sound is already playing">
+              <button type="button" data-mode="overlap" title="Play another copy on top">Play again on top</button>
+              <button type="button" data-mode="restart" title="Start the sound from the beginning">Restart it</button>
+              <button type="button" data-mode="toggle" title="Stop the sound">Stop it</button>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h3>Volume presets</h3>
+          <p class="small muted">Save the current bottom-bar volumes (voice, sounds to Discord, what you hear) as a preset, then give it a key to switch instantly.</p>
+          <div class="keys" id="presetList"></div>
+          <div class="row" id="presetRow"><button class="btn small" type="button" id="presetAdd" data-icon="plus">Save current volumes as preset</button></div>
+        </section>
+
+        <section>
+          <h3>Music keys</h3>
+          <p class="small muted">Click a box, then press the key (or combination like Ctrl+Shift+P). They work anywhere on this page. Esc cancels.</p>
+          <div class="keys" id="mKeys">
+            <div class="key-row"><span>Play / pause</span><button class="btn hotkey" type="button" data-mkey="toggle"></button><button class="btn small ghost" type="button" data-mclear="toggle">Clear</button></div>
+            <div class="key-row"><span>Next song</span><button class="btn hotkey" type="button" data-mkey="next"></button><button class="btn small ghost" type="button" data-mclear="next">Clear</button></div>
+            <div class="key-row"><span>Previous song</span><button class="btn hotkey" type="button" data-mkey="prev"></button><button class="btn small ghost" type="button" data-mclear="prev">Clear</button></div>
+            <div class="key-row"><span>Forward 10 s</span><button class="btn hotkey" type="button" data-mkey="fwd"></button><button class="btn small ghost" type="button" data-mclear="fwd">Clear</button></div>
+            <div class="key-row"><span>Back 10 s</span><button class="btn hotkey" type="button" data-mkey="back"></button><button class="btn small ghost" type="button" data-mclear="back">Clear</button></div>
+          </div>
+          <p class="small muted" id="mKeyMsg"></p>
+        </section>
+
+        <section>
+          <h3>Look</h3>
+          <label class="check-row"><input type="checkbox" id="sDancer"> Show the dancing girl</label>
+          <div class="field"><span class="label">Button size</span>
+            <div class="seg" id="sSize">
+              <button type="button" data-size="s">Small</button>
+              <button type="button" data-size="m">Medium</button>
+              <button type="button" data-size="l">Large</button>
+            </div>
+          </div>
+          <div class="field"><span class="label">Effects</span>
+            <div class="seg" id="sFx">
+              <button type="button" data-fx="full">Full (petals, glow)</button>
+              <button type="button" data-fx="light">Light (fastest)</button>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h3>Files</h3>
+          <div class="row">
+            <button class="btn small" id="sFolder" type="button" data-icon="folder">Open sounds folder</button>
+          </div>
+        </section>
+
+        <section id="sSoon">
+          <h3>Coming with the desktop app</h3>
+          <ul class="soon">
+            <li><span data-icon="keyboard"></span>Shortcuts that work while you are in a game or another window</li>
+            <li><span data-icon="mic"></span>No page to keep open: sounds and mic go to Discord in the background</li>
+            <li><span data-icon="window"></span>Its own window and tray icon, start with Windows</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- add from link -->
+  <div class="modal-back" id="siteModal" hidden>
+    <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="siteTitle">
+      <div class="drawer-head">
+        <h2 id="siteTitle">Open a site</h2>
+        <button class="icon-btn" id="siteClose" type="button" data-icon="x" title="Close"></button>
+      </div>
+      <div class="drawer-body">
+        <p class="small muted">It opens in its own window. Play anything there and only that window's sound goes live (or gets recorded). You can sign in there; it stays signed in.</p>
+        <div class="site-quick">
+          <button class="btn" type="button" data-site="https://music.youtube.com">YouTube Music</button>
+          <button class="btn" type="button" data-site="https://www.youtube.com">YouTube</button>
+          <button class="btn" type="button" data-site="https://soundcloud.com">SoundCloud</button>
+          <button class="btn" type="button" data-site="https://open.spotify.com">Spotify</button>
+        </div>
+        <label class="field"><span class="label">Or a web address</span><input id="siteUrl" type="url" placeholder="https://..."></label>
+        <div class="row"><button class="btn primary" id="siteGo" type="button">Open</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-back" id="linkModal" hidden>
+    <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="linkTitle">
+      <div class="drawer-head">
+        <h2 id="linkTitle">Add a sound from a link</h2>
+        <button class="icon-btn" id="linkClose" type="button" data-icon="x" aria-label="Close"></button>
+      </div>
+      <form class="modal-body" id="linkForm">
+        <section>
+          <label class="field"><span class="label">Web link</span>
+            <input id="linkUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" required>
+          </label>
+          <div class="trim">
+            <label><span class="small muted">Start at (optional)</span><input id="linkStart" placeholder="e.g. 1:23" autocomplete="off"></label>
+            <label><span class="small muted">End at (optional)</span><input id="linkEnd" placeholder="e.g. 1:30" autocomplete="off"></label>
+          </div>
+          <p class="small muted">For long videos, fill in Start and End to take just that part (up to 30 minutes). Times like 45, 1:23 or 1:02:03.</p>
+          <p class="small muted">Works with links to .mp3 / .wav / .ogg files, sound-button sites, and YouTube, SoundCloud, TikTok, Twitch clips and many more. You can trim it afterwards.</p>
+          <div class="row">
+            <button class="btn primary" id="linkGo" type="submit" data-icon="download">Add sound</button>
+            <span class="small muted" id="linkMsg"></span>
+          </div>
+        </section>
+      </form>
+    </div>
+  </div>
+
+  <!-- record a tab -->
+  <div class="modal-back" id="recModal" hidden>
+    <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="recTitle">
+      <div class="drawer-head">
+        <h2 id="recTitle">Record from a browser tab</h2>
+        <button class="icon-btn" id="recClose" type="button" data-icon="x" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <section id="recIntro">
+          <ol class="steps">
+            <li>Open the video or page you want in another tab.</li>
+            <li>Click <b>Choose tab</b>, pick that tab, and make sure <b>Also share tab audio</b> is on.</li>
+            <li>Play it, then click <b>Stop and save</b>. The clip becomes a new button you can trim.</li>
+          </ol>
+          <p class="small muted">Tip: choose "Entire screen" with "Also share system audio" to record any sound on your PC. Up to 3 minutes.</p>
+          <div class="row"><button class="btn primary" id="recStart" type="button" data-icon="record">Choose tab</button></div>
+        </section>
+        <section id="recLive" hidden>
+          <div class="rec-head"><span class="rec-dot"></span><span id="recTime">0:00</span><span class="muted small" id="recFrom"></span></div>
+          <div class="meter"><i id="recLevel"></i></div>
+          <div class="row">
+            <button class="btn primary" id="recStop" type="button" data-icon="stop">Stop and save</button>
+            <button class="btn" id="recCancel" type="button">Cancel</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
